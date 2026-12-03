@@ -2,87 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>connect · samigxrrero</title>
-<meta name="description" content="Connect with Samí Guerrero.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Forum&display=swap">
-<link rel="icon" href="favicon.ico?v=2" sizes="any">
-<link rel="icon" href="img/favicon-32.png?v=2" type="image/png" sizes="32x32">
-<link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="styles.css?v=20261203a">
+<title>samí guerrero</title>
+<meta http-equiv="refresh" content="0; url=about.html#contact">
+<link rel="canonical" href="about.html#contact">
 </head>
-<body>
-
-
-<div class="wrap">
-
-  <header class="site-header bar">
-    <a class="logo" href="index.html">samí guerrero</a>
-    <nav class="menu" aria-label="Menu"><a href="work.html">work</a><a href="shop.html">shop</a><a href="about.html">about</a><a href="contact.html" aria-current="page">connect</a></nav>
-  </header>
-
-  <main class="contact2" aria-label="Contact">
-    <section class="c-direct">
-      <h1 class="sr-only">connect</h1>
-      <a class="c-email" href="mailto:hello@samigxrrero.com">hello@samigxrrero.com</a>
-    </section>
-
-    <section class="c-follow" aria-label="Instagram">
-      <img class="c-photo" src="img/connect-buildings.webp" alt="City buildings from above, in black and white" width="600" height="800" decoding="async">
-      <a class="c-follow-card" href="https://www.instagram.com/samigxrrero" target="_blank" rel="noopener"><span class="c-handle">@samigxrrero</span></a>
-    </section>
-
-    <section class="c-inquiry" aria-label="Inquiry">
-      <p class="label inq-title">Project Inquiry Form</p>
-      <form class="inquiry">
-        <div class="inq-row">
-          <label><span>First Name</span><input name="first" type="text" autocomplete="given-name" required></label>
-          <label><span>Last Name</span><input name="last" type="text" autocomplete="family-name" required></label>
-        </div>
-        <label><span>Business Name</span><input name="business" type="text" autocomplete="organization"></label>
-        <label><span>Instagram Handle</span><span class="at-wrap"><span class="at" aria-hidden="true">@</span><input name="ig" type="text" autocapitalize="none" autocorrect="off" spellcheck="false"></span></label>
-        <label><span>Email Address</span><input name="email" type="email" autocomplete="email" required></label>
-        <label><span>Subject</span><input name="subject" type="text" required></label>
-        <label><span>What is your ideal project start date?</span><input name="start" type="text"></label>
-        <label><span>Tell me about your project, the more detail the better.</span><textarea name="details" rows="6" required></textarea></label>
-        <label><span>What is your project budget?</span><input name="budget" type="text"></label>
-        <input type="text" name="_honey" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <div class="inq-send"><button class="btn" type="submit">Send Inquiry</button></div>
-        <p class="inq-status" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-  </main>
-
-
-</div>
-<script>
-(function () {
-  // the form posts to the site's own /api/inquiry, which emails it to sami (see worker/index.js)
-  var f = document.querySelector('.inquiry'), status = f.querySelector('.inq-status'), btn = f.querySelector('button');
-  var v = function (n) { return f[n].value.trim(); };
-  // the @ is already shown in front of the instagram box, so drop any @ people type themselves
-  f.ig.addEventListener('input', function () { var s = f.ig.value.replace(/@/g, ''); if (s !== f.ig.value) f.ig.value = s; });
-  f.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var data = {};
-    ['first', 'last', 'business', 'ig', 'email', 'subject', 'start', 'details', 'budget', '_honey'].forEach(function (k) { data[k] = v(k); });
-    btn.disabled = true; btn.textContent = 'Sending…'; status.textContent = '';
-    fetch('/api/inquiry', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || r.status); }); })
-      .then(function () {
-        f.reset(); btn.textContent = 'Sent'; status.textContent = 'Thank you, I’ll be in touch.';
-        setTimeout(function () { btn.disabled = false; btn.textContent = 'Send Inquiry'; }, 4000);
-      })
-      .catch(function () {
-        btn.disabled = false; btn.textContent = 'Send Inquiry';
-        status.textContent = 'Something went wrong. Please try again, or email hello@samigxrrero.com.';
-      });
-  });
-})();
-</script>
-<script src="site.js?v=20261101d"></script>
-</body>
+<body style="background:#0b0b0b"><a href="about.html#contact" style="color:#a6a6a4">contact</a></body>
 </html>
