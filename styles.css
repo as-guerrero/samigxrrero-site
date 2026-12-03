@@ -633,3 +633,6 @@ html, body { overflow-x: clip; }
 }
 @keyframes wob { 0% { transform: none; } 30% { transform: rotate(-2deg); } 65% { transform: rotate(1.2deg); } 100% { transform: none; } }
 @keyframes hop { 0% { transform: none; } 35% { transform: translateY(-3px) rotate(-.8deg); } 70% { transform: translateY(0) rotate(.5deg); } 100% { transform: none; } }
+/* about: one photo, same 3:2 frame as before, filled edge to edge */
+.about-portrait { cursor: default; }
+.about-portrait img { object-fit: cover; object-position: 50% 45%; }
