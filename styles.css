@@ -644,3 +644,12 @@ html, body { overflow-x: clip; }
 .menu-work-btn { position: relative; z-index: 31; }
 /* header name: one word, normal spacing like the menu */
 .bar .logo { letter-spacing: 0; }
+/* work menu, v3 (like the reference Sami sent): a tall quiet panel on the right, same black as the header,
+   no border, lots of room around the titles */
+.work-drop { position: fixed; top: 0; right: 0; bottom: 0; left: auto; width: min(420px, 82vw); margin: 0; padding: clamp(96px, 14vh, 140px) clamp(28px, 4vw, 56px) 40px; gap: 16px; background: var(--bg); border: 0; transform: translateX(12px); }
+.work-drop::before { display: none; }
+.menu-work.open .work-drop { transform: none; }
+@media (hover: hover) { .menu-work:hover .work-drop, .menu-work:focus-within .work-drop { transform: none; } }
+.work-drop a { font-size: clamp(17px, 1.6vw, 22px); }
+@media (max-width: 560px) { .work-drop { padding: 96px 28px 40px; gap: 18px; } }
+.work-drop .yr { color: var(--dim); }
