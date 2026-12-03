@@ -28,6 +28,14 @@
   // work menu: hover opens it on desktop (CSS); a tap or click toggles it, and it closes on outside tap or Esc
   document.querySelectorAll('.menu-work').forEach(function (w) {
     var btn = w.querySelector('.menu-work-btn');
+    // the list hangs from the bottom of the header and runs from the "w" to the screen's right edge
+    var hdr = w.closest('header');
+    var place = function () {
+      var r = w.getBoundingClientRect(), h = hdr ? hdr.getBoundingClientRect() : r;
+      w.style.setProperty('--drop-top', Math.round(h.bottom - r.top) + 'px');
+      w.style.setProperty('--drop-w', Math.round(document.documentElement.clientWidth - r.left) + 'px');
+    };
+    place(); addEventListener('resize', place, { passive: true });
     var set = function (on) { w.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
     btn.addEventListener('click', function (e) { e.stopPropagation(); set(!w.classList.contains('open')); });
     w.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });

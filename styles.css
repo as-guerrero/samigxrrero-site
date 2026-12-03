@@ -636,3 +636,11 @@ html, body { overflow-x: clip; }
 /* about: one photo, same 3:2 frame as before, filled edge to edge */
 .about-portrait { cursor: default; }
 .about-portrait img { object-fit: cover; object-position: 50% 45%; }
+/* work menu, v2: no border; a see-through strip in the header's black that hangs from the header,
+   starting at the "w" of work and running to the right edge of the screen */
+.work-drop { top: var(--drop-top, 100%); left: 0; width: var(--drop-w, auto); margin: 0; padding: 14px 0 18px; border: 0; background: rgba(11, 11, 11, .72); gap: 10px; }
+.work-drop::before { top: calc(-1 * var(--drop-top, 12px)); height: var(--drop-top, 12px); }
+@media (max-width: 560px) { .work-drop { left: 0; padding: 12px 0 16px; gap: 12px; } }
+.menu-work-btn { position: relative; z-index: 31; }
+/* header name: one word, normal spacing like the menu */
+.bar .logo { letter-spacing: 0; }
