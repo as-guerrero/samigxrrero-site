@@ -592,12 +592,12 @@ html, body { overflow-x: clip; }
 .vid-desc { max-width: 560px; margin: 14px 0 0; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.55; color: var(--muted); }
 .vid-desc p { margin: 0 0 .9em; }
 .vid-desc p:last-child { margin-bottom: 0; }
-.vid-desc .credit { color: var(--dim); }
+.vid-desc .credit { color: inherit; }
 
 /* desktop: description on the left under the video, an equal gap, then a slot for that video's zine */
 .vid-below { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 64px; align-items: start; margin-top: 18px; }
 .vid-below .vid-desc { max-width: none; margin: 0; }
-.vid-desc p:not(.credit) { text-indent: 2em; }
+.vid-desc p { text-indent: 2em; }
 .zine-slot { aspect-ratio: 960 / 1395; display: flex; align-items: center; justify-content: center; border: 1px dashed #3a3a38; color: #5e5e5c; font-size: 15px; }
 @media (max-width: 760px) {
   .vid-below { display: block; margin-top: 14px; }
