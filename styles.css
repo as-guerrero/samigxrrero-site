@@ -661,4 +661,4 @@ html, body { overflow-x: clip; }
 
 /* Luz Prestada: credit lines centered under the paragraphs; foundation link */
 .vid-desc p.credit { text-indent: 0; text-align: center; }
-.vid-desc a.gf { color: var(--fg); font-weight: 700; font-synthesis: weight; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+.vid-desc a.gf { color: #bfbfbd; font-weight: 400; -webkit-text-stroke: .3px currentColor; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; text-decoration-color: rgba(191, 191, 189, .6); }
