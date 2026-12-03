@@ -658,3 +658,7 @@ html, body { overflow-x: clip; }
 .stage[data-auto] .slide,
 .stage[data-auto] .slide.was-active { transform: none; transition: opacity 1.2s ease, visibility 0s 1.2s; }
 .stage[data-auto] .slide.is-active { transition: opacity 1.2s ease, visibility 0s; }
+
+/* Luz Prestada: credit lines centered under the paragraphs; foundation link */
+.vid-desc p.credit { text-indent: 0; text-align: center; }
+.vid-desc a.gf { color: var(--fg); font-weight: 700; font-synthesis: weight; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
