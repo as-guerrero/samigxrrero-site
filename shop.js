@@ -1,8 +1,8 @@
 // shop items, in order. img: cover image, or leave out for an empty frame until the art is ready.
 var SHOP = [
-  { kind: 'zine', name: 'in awe, of all.', price: '$15', img: 'img/zines/in-awe-of-all.webp' },
-  { kind: 'zine', name: 'two.', price: '$15', img: 'img/zines/two.webp' },
-  { kind: 'zine', name: 'sudo ./survive.sh', price: '$15', img: 'img/zines/sudo-survive.webp' }
+  { kind: 'zine', name: 'in awe, of all.', price: '$15', img: 'img/zines/mock-in-awe-of-all.webp', mock: true },
+  { kind: 'zine', name: 'two.', price: '$15', img: 'img/zines/mock-two.webp', mock: true },
+  { kind: 'zine', name: 'sudo ./survive.sh', price: '$15', img: 'img/zines/mock-sudo-survive.webp', mock: true }
 ];
 
 (function () {
@@ -10,7 +10,7 @@ var SHOP = [
   if (!piece) return;
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function art(it) {
-    if (it.img) return '<div class="item-art art-' + it.kind + '"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + ' cover"></div>';
+    if (it.img) return '<div class="item-art art-' + (it.mock ? 'mock' : it.kind) + '"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + ' cover"></div>';
     if (it.kind === 'cd') return '<div class="item-art art-cd stand"><i class="disc"></i></div>';
     return '<div class="item-art art-poster stand"><span>poster art</span></div>';
   }

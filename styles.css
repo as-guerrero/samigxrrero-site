@@ -660,3 +660,7 @@ html, body { overflow-x: clip; }
 /* Luz Prestada: credit lines centered under the paragraphs; foundation link */
 .vid-desc p.credit { text-indent: 0; text-align: center; }
 .vid-desc a.gf { color: #bfbfbd; font-weight: 400; -webkit-text-stroke: .3px currentColor; text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; text-decoration-color: rgba(191, 191, 189, .6); }
+
+/* shop: zines shown as photographed mockups that melt into the page black */
+.piece:has(.art-mock) { width: min(100%, 520px, calc((100svh - 300px) * .8)); }
+.art-mock { aspect-ratio: 760 / 950; background: none; box-shadow: none; }
