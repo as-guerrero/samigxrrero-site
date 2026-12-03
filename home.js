@@ -29,26 +29,46 @@
     var id = decodeURIComponent(location.hash.slice(1));
     if (!id) return;
     var j = slides.findIndex(function (s) { return s.id === id; });
-    if (j >= 0) show(j, j < cur ? 'back' : 'fwd');
+    if (j >= 0) { delete stage.dataset.auto; show(j, j < cur ? 'back' : 'fwd'); }
   }
   fromHash();
   addEventListener('hashchange', fromHash);
 
-  stage.querySelector('.prev').addEventListener('click', function () { show(cur - 1, 'back'); });
-  stage.querySelector('.next').addEventListener('click', function () { show(cur + 1, 'fwd'); });
+  // auto-advance: a slow crossfade to the next video every 6 seconds.
+  // It waits while the mouse is on a description (someone reading) or a finger is on the videos,
+  // while the tab is hidden, and never runs for reduced-motion visitors.
+  var DELAY = 6000, timer = null, held = false;
+  var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function arm() {
+    clearTimeout(timer);
+    if (calm || held || document.hidden) return;
+    timer = setTimeout(function () { stage.dataset.auto = '1'; show(cur + 1, 'fwd'); arm(); }, DELAY);
+  }
+  function hold(on) { held = on; arm(); }
+  stage.querySelectorAll('.vid-below').forEach(function (d) {
+    d.addEventListener('mouseenter', function () { hold(true); });
+    d.addEventListener('mouseleave', function () { hold(false); });
+  });
+  document.addEventListener('visibilitychange', arm);
+  function manual(n, dir) { delete stage.dataset.auto; show(n, dir); arm(); }
+
+  stage.querySelector('.prev').addEventListener('click', function () { manual(cur - 1, 'back'); });
+  stage.querySelector('.next').addEventListener('click', function () { manual(cur + 1, 'fwd'); });
   document.addEventListener('keydown', function (e) {
     if (e.target.closest && e.target.closest('input, textarea')) return;
-    if (e.key === 'ArrowLeft') show(cur - 1, 'back');
-    if (e.key === 'ArrowRight') show(cur + 1, 'fwd');
+    if (e.key === 'ArrowLeft') manual(cur - 1, 'back');
+    if (e.key === 'ArrowRight') manual(cur + 1, 'fwd');
   });
 
   // swipe left or right on phones
   var x0 = null, y0 = 0;
-  stage.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  stage.addEventListener('touchstart', function (e) { clearTimeout(timer); x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
   stage.addEventListener('touchend', function (e) {
     if (x0 === null) return;
     var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
     x0 = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(cur + (dx < 0 ? 1 : -1), dx < 0 ? 'fwd' : 'back');
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) manual(cur + (dx < 0 ? 1 : -1), dx < 0 ? 'fwd' : 'back');
+    else arm();
   }, { passive: true });
+  arm();
 })();

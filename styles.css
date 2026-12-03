@@ -653,3 +653,8 @@ html, body { overflow-x: clip; }
 .work-drop a { font-size: clamp(17px, 1.6vw, 22px); }
 @media (max-width: 560px) { .work-drop { padding: 96px 28px 40px; gap: 18px; } }
 .work-drop .yr { color: var(--dim); }
+
+/* homepage auto-advance: a slow, soft crossfade (no sideways slide) */
+.stage[data-auto] .slide,
+.stage[data-auto] .slide.was-active { transform: none; transition: opacity 1.2s ease, visibility 0s 1.2s; }
+.stage[data-auto] .slide.is-active { transition: opacity 1.2s ease, visibility 0s; }
