@@ -610,3 +610,26 @@ html, body { overflow-x: clip; }
 .about-contact .c-ig { font-size: clamp(18px, 1.8vw, 22px); color: var(--muted); transition: color .3s ease; }
 .about-contact .c-ig:hover { color: var(--fg); }
 .about-contact-h { margin: 0 0 18px; font-weight: 400; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; color: var(--fg); }
+
+/* work menu: a short list of the three videos. Opens on hover (desktop) or tap (phone). */
+.menu { align-items: center; }
+.menu-work { position: relative; }
+.menu-work-btn { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; opacity: .75; transition: opacity .3s ease; }
+.menu-work.open .menu-work-btn { opacity: 1; }
+.work-drop { position: absolute; top: 100%; left: -18px; z-index: 30; margin: 10px 0 0; padding: 14px 18px; list-style: none; display: flex; flex-direction: column; gap: 10px; white-space: nowrap; background: var(--bg); border: 1px solid var(--line); opacity: 0; visibility: hidden; transform: translateY(-4px); transition: opacity .2s ease, transform .25s ease, visibility 0s .25s; }
+.work-drop::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; } /* keeps hover alive across the gap */
+.work-drop a { opacity: .75; transition: opacity .25s ease, text-shadow .3s ease; }
+.work-drop a:hover, .work-drop a:focus-visible { opacity: 1; text-shadow: 0 0 10px rgba(255, 255, 255, .3); }
+.menu-work.open .work-drop { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease, visibility 0s; }
+@media (hover: hover) { .menu-work:hover .work-drop, .menu-work:focus-within .work-drop { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease, visibility 0s; } .menu-work:hover .menu-work-btn { opacity: 1; } }
+@media (max-width: 560px) { .work-drop { left: -14px; padding: 12px 14px; gap: 12px; } }
+
+/* hover: a soft glow and one small wobble (menu) or hop (video titles). Nothing runs until hovered. */
+.menu a, .menu-work-btn { display: inline-block; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .menu > a:hover, .menu-work-btn:hover { text-shadow: 0 0 10px rgba(255, 255, 255, .3); animation: wob .5s ease; }
+  .slide .vid-meta span:first-child { display: inline-block; transition: text-shadow .3s ease; }
+  .slide .vid-meta span:first-child:hover { text-shadow: 0 0 14px rgba(255, 255, 255, .3); animation: hop .55s ease; }
+}
+@keyframes wob { 0% { transform: none; } 30% { transform: rotate(-2deg); } 65% { transform: rotate(1.2deg); } 100% { transform: none; } }
+@keyframes hop { 0% { transform: none; } 35% { transform: translateY(-3px) rotate(-.8deg); } 70% { transform: translateY(0) rotate(.5deg); } 100% { transform: none; } }

@@ -24,6 +24,16 @@
   // only the first video plays to start with
   slides.forEach(function (s, i) { s.dispatchEvent(new CustomEvent('covered', { detail: i !== 0 })); });
 
+  // open a video from the work menu (index.html#somewhere etc.)
+  function fromHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var j = slides.findIndex(function (s) { return s.id === id; });
+    if (j >= 0) show(j, j < cur ? 'back' : 'fwd');
+  }
+  fromHash();
+  addEventListener('hashchange', fromHash);
+
   stage.querySelector('.prev').addEventListener('click', function () { show(cur - 1, 'back'); });
   stage.querySelector('.next').addEventListener('click', function () { show(cur + 1, 'fwd'); });
   document.addEventListener('keydown', function (e) {

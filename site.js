@@ -25,6 +25,16 @@
     document.addEventListener('click', kick);
   }
 
+  // work menu: hover opens it on desktop (CSS); a tap or click toggles it, and it closes on outside tap or Esc
+  document.querySelectorAll('.menu-work').forEach(function (w) {
+    var btn = w.querySelector('.menu-work-btn');
+    var set = function (on) { w.classList.toggle('open', on); btn.setAttribute('aria-expanded', on ? 'true' : 'false'); };
+    btn.addEventListener('click', function (e) { e.stopPropagation(); set(!w.classList.contains('open')); });
+    w.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { set(false); }); });
+    document.addEventListener('click', function (e) { if (!w.contains(e.target)) set(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+  });
+
   // back to top: appears after scrolling about two screens down
   var top = document.createElement('button');
   top.type = 'button'; top.className = 'to-top'; top.textContent = '↑ back to top';
