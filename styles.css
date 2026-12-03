@@ -621,7 +621,6 @@ html, body { overflow-x: clip; }
 .work-drop a { opacity: .75; transition: opacity .25s ease, text-shadow .3s ease; }
 .work-drop a:hover, .work-drop a:focus-visible { opacity: 1; text-shadow: 0 0 10px rgba(255, 255, 255, .3); }
 .menu-work.open .work-drop { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease, visibility 0s; }
-@media (hover: hover) { .menu-work:hover .work-drop, .menu-work:focus-within .work-drop { opacity: 1; visibility: visible; transform: none; transition: opacity .2s ease, transform .25s ease, visibility 0s; } .menu-work:hover .menu-work-btn { opacity: 1; } }
 @media (max-width: 560px) { .work-drop { left: -14px; padding: 12px 14px; gap: 12px; } }
 
 /* hover: a soft glow and one small wobble (menu) or hop (video titles). Nothing runs until hovered. */
@@ -647,7 +646,6 @@ html, body { overflow-x: clip; }
 .work-drop { position: fixed; top: 0; right: 0; bottom: 0; left: auto; width: min(420px, 82vw); margin: 0; padding: clamp(96px, 14vh, 140px) clamp(28px, 4vw, 56px) 40px; gap: 16px; background: var(--bg); border: 0; transform: translateX(12px); }
 .work-drop::before { display: none; }
 .menu-work.open .work-drop { transform: none; }
-@media (hover: hover) { .menu-work:hover .work-drop, .menu-work:focus-within .work-drop { transform: none; } }
 .work-drop a { font-size: clamp(17px, 1.6vw, 22px); }
 @media (max-width: 560px) { .work-drop { padding: 96px 28px 40px; gap: 18px; } }
 .work-drop .yr { color: var(--dim); }
@@ -664,3 +662,8 @@ html, body { overflow-x: clip; }
 /* shop: zines shown as photographed mockups that melt into the page black */
 .piece:has(.art-mock) { width: min(100%, 520px, calc((100svh - 300px) * .8)); }
 .art-mock { aspect-ratio: 760 / 950; background: none; box-shadow: none; }
+
+/* work panel opens only while "work" (or the panel) has the mouse, or after a tap; it hangs below the
+   header so shop and about stay visible and reachable */
+.work-drop { top: var(--hdr-b, 84px); padding-top: clamp(28px, 5vh, 48px); }
+@media (max-width: 560px) { .work-drop { padding-top: 28px; } }
