@@ -597,7 +597,7 @@ html, body { overflow-x: clip; }
 /* desktop: description on the left under the video, an equal gap, then a slot for that video's zine */
 .vid-below { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 64px; align-items: start; margin-top: 18px; }
 .vid-below .vid-desc { max-width: none; margin: 0; }
-.vid-desc p:first-child { text-indent: 2em; }
+.vid-desc p:not(.credit) { text-indent: 2em; }
 .zine-slot { aspect-ratio: 960 / 1395; display: flex; align-items: center; justify-content: center; border: 1px dashed #3a3a38; color: #5e5e5c; font-size: 15px; }
 @media (max-width: 760px) {
   .vid-below { display: block; margin-top: 14px; }
