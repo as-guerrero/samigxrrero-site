@@ -34,10 +34,10 @@
   fromHash();
   addEventListener('hashchange', fromHash);
 
-  // auto-advance: a slow crossfade to the next video every 6 seconds.
+  // auto-advance: a slow crossfade to the next video every 8.5 seconds.
   // It waits while the mouse is on a description (someone reading) or a finger is on the videos,
   // while the tab is hidden, and never runs for reduced-motion visitors.
-  var DELAY = 6000, timer = null, held = false;
+  var DELAY = 8500, timer = null, held = false;
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function arm() {
     clearTimeout(timer);
