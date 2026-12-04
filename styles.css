@@ -605,7 +605,7 @@ html, body { overflow-x: clip; }
 }
 
 /* about: contact under the bio (email and instagram, no form) */
-.about-contact { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: clamp(56px, 8vw, 88px); padding-top: clamp(40px, 6vw, 64px); border-top: 1px solid var(--line); text-align: center; scroll-margin-top: 100px; }
+.about-contact { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: clamp(56px, 8vw, 88px); padding-top: clamp(40px, 6vw, 64px); text-align: center; scroll-margin-top: 100px; }
 .about-contact .c-email { font-size: clamp(22px, 2.6vw, 32px); }
 .about-contact .c-ig { font-size: clamp(18px, 1.8vw, 22px); color: var(--muted); transition: color .3s ease; }
 .about-contact .c-ig:hover { color: var(--fg); }
