@@ -1,8 +1,8 @@
 // shop items, in order. img: cover image, or leave out for an empty frame until the art is ready.
 var SHOP = [
-  { kind: 'zine', name: 'in awe, of all.', price: '$15', img: 'img/zines/mock-in-awe-of-all.webp', mock: true },
-  { kind: 'zine', name: 'two.', price: '$15', img: 'img/zines/mock-two.webp', mock: true },
-  { kind: 'zine', name: 'sudo ./survive.sh', price: '$15', img: 'img/zines/mock-sudo-survive.webp', mock: true }
+  { kind: 'zine', name: 'in awe, of all.', price: '$15', img: 'img/zines/in-awe-of-all.webp' },
+  { kind: 'zine', name: 'two.', price: '$15', img: 'img/zines/two.webp' },
+  { kind: 'zine', name: 'sudo ./survive.sh', price: '$15', img: 'img/zines/sudo-survive.webp' }
 ];
 
 (function () {
