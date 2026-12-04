@@ -678,5 +678,5 @@ html, body { overflow-x: clip; }
 
 /* easter egg above the page top (see site.js) */
 body { position: relative; }
-.egg { position: absolute; left: 0; right: 0; top: -64px; height: 64px; margin: 0; display: grid; place-items: center; text-align: center; font-size: 14px; color: var(--dim); pointer-events: none; user-select: none; }
-.egg em { font-style: italic; font-synthesis: style; }
+.egg { position: absolute; left: 0; right: 0; top: -64px; height: 64px; margin: 0; display: grid; place-items: center; text-align: center; font-family: 'Herr Von Muellerhoff', cursive; font-size: clamp(24px, 6vw, 30px); line-height: 1; color: var(--muted); pointer-events: none; user-select: none; }
+.egg em { font-style: normal; }
