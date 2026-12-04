@@ -24,15 +24,23 @@
   // only the first video plays to start with
   slides.forEach(function (s, i) { s.dispatchEvent(new CustomEvent('covered', { detail: i !== 0 })); });
 
-  // open a video from the work menu (index.html#somewhere etc.)
+  // open a video from the work menu (index.html#somewhere etc.). A video picked this way stays put:
+  // auto-advance stops so people can focus on it (the arrows still work).
+  var picked = false;
   function fromHash() {
     var id = decodeURIComponent(location.hash.slice(1));
     if (!id) return;
     var j = slides.findIndex(function (s) { return s.id === id; });
-    if (j >= 0) { delete stage.dataset.auto; show(j, j < cur ? 'back' : 'fwd'); }
+    if (j < 0) return;
+    picked = true; clearTimeout(timer);
+    delete stage.dataset.auto; show(j, j < cur ? 'back' : 'fwd');
   }
   fromHash();
   addEventListener('hashchange', fromHash);
+  // picking the video whose link is already in the address bar fires no hashchange, so check on click too
+  document.querySelectorAll('.work-drop a').forEach(function (a) {
+    a.addEventListener('click', function () { setTimeout(fromHash, 0); });
+  });
 
   // auto-advance: a slow crossfade to the next video every 8.5 seconds.
   // It waits while the mouse is on a description (someone reading) or a finger is on the videos,
@@ -41,7 +49,7 @@
   var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   function arm() {
     clearTimeout(timer);
-    if (calm || held || document.hidden) return;
+    if (calm || held || picked || document.hidden) return;
     timer = setTimeout(function () { stage.dataset.auto = '1'; show(cur + 1, 'fwd'); arm(); }, DELAY);
   }
   function hold(on) { held = on; arm(); }
