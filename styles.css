@@ -671,3 +671,7 @@ html, body { overflow-x: clip; }
 /* shop: under construction for now */
 .shop-soon { display: grid; place-items: center; min-height: calc(100svh - 260px); padding: 40px 0; }
 .soon-gif { width: min(360px, 80vw); height: auto; image-rendering: pixelated; }
+
+/* portfolio mode: zine slots hidden for now (markup kept for later); descriptions run the full width under the video */
+.vid-below { display: block; }
+.zine-slot { display: none; }
