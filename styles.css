@@ -519,12 +519,12 @@ body::after { inset: -160px; will-change: transform; animation: static .8s steps
 /* homepage is just the videos now: keep the player in the middle of the screen instead of leaving an empty bottom */
 .home2 { justify-content: center; }
 .home2 .stage { padding-bottom: clamp(56px, 10vh, 120px); }
-/* phones: the video uses the full width, arrows sit underneath it */
+/* phones: the video uses the full width, arrows sit just above it so people see how to switch */
 @media (max-width: 560px) {
-  .home2 .stage { grid-template-columns: 1fr 1fr; row-gap: 12px; }
-  .home2 .reel { grid-column: 1 / -1; grid-row: 1; overflow: hidden; }
-  .home2 .arrow.prev { grid-row: 2; grid-column: 1; justify-self: start; margin-left: -8px; }
-  .home2 .arrow.next { grid-row: 2; grid-column: 2; justify-self: end; margin-right: -8px; }
+  .home2 .stage { grid-template-columns: 1fr 1fr; row-gap: 8px; }
+  .home2 .reel { grid-column: 1 / -1; grid-row: 2; overflow: hidden; }
+  .home2 .arrow.prev { grid-row: 1; grid-column: 1; justify-self: start; margin-left: -8px; }
+  .home2 .arrow.next { grid-row: 1; grid-column: 2; justify-self: end; margin-right: -8px; }
 }
 /* never let anything push the page sideways on a phone */
 html, body { overflow-x: clip; }
