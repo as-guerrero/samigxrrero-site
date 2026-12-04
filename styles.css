@@ -675,3 +675,8 @@ html, body { overflow-x: clip; }
 /* portfolio mode: zine slots hidden for now (markup kept for later); descriptions run the full width under the video */
 .vid-below { display: block; }
 .zine-slot { display: none; }
+
+/* easter egg above the page top (see site.js) */
+body { position: relative; }
+.egg { position: absolute; left: 0; right: 0; top: -64px; height: 64px; margin: 0; display: grid; place-items: center; text-align: center; font-size: 14px; color: var(--dim); pointer-events: none; user-select: none; }
+.egg em { font-style: italic; font-synthesis: style; }

@@ -51,6 +51,13 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
   });
 
+  // easter egg: a quiet line that sits just above the top of the page, seen only when someone
+  // pulls down past the top (the rubber-band bounce on iPhone and Mac trackpads)
+  var egg = document.createElement('p');
+  egg.className = 'egg'; egg.setAttribute('aria-hidden', 'true');
+  egg.innerHTML = '<em>Indebted to the sublime, embedded in the madness.</em>';
+  document.body.insertBefore(egg, document.body.firstChild);
+
   // back to top: appears after scrolling about two screens down
   var top = document.createElement('button');
   top.type = 'button'; top.className = 'to-top'; top.textContent = '↑ back to top';
