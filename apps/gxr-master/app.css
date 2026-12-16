@@ -6,7 +6,7 @@
 :root{
   --bg:#000; --fg:#f2f2f2; --dim:#6a6a6a; --line:#262626; --faint:#121212;
   --title:"Rubik Broken Fax", var(--mono);
-  --led:#ffc83d;
+  --led:#4dff8f;
   --foot:"Tiro Devanagari Sanskrit", Georgia, serif; /* footer font: var(--title) | "Forum", serif | var(--mono) */
   --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
 }
@@ -32,7 +32,9 @@ svg .dash{stroke-dasharray:2 3;stroke:var(--dim)}
 }
 
 /* header */
-.top{display:flex;align-items:center;justify-content:space-between}
+.top{display:grid;grid-template-columns:40px 1fr 40px;align-items:center}
+.top h1{grid-column:2;text-align:center}
+.top #loadBtn{grid-column:3}
 h1{margin:0;font-family:var(--title);font-weight:400;font-size:30px;letter-spacing:.06em;line-height:1;text-transform:uppercase}
 .icon-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line)}
 .icon-btn svg{width:22px;height:22px}
@@ -183,7 +185,7 @@ body.all-off .panels,body.all-off .chain{opacity:.4}
 .pwr{position:relative;color:var(--dim)}
 .pwr .led{position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:#2a2a2a;box-shadow:inset 0 0 1px #000}
 .pwr.on{color:var(--fg);background:linear-gradient(#1b1b1b,#0a0a0a)}
-.pwr.on .led{background:var(--led);box-shadow:0 0 4px var(--led),0 0 10px rgba(255,200,61,.55)}
+.pwr.on .led{background:var(--led);box-shadow:0 0 4px var(--led),0 0 10px rgba(77,255,143,.55)}
 .slot.active{border-color:#8a8a8a;box-shadow:inset 0 0 0 1px #2a2a2a}
 .bands button.sel{background:linear-gradient(#f2f2f2,#cfcfcf);color:#000}
 .types button.on{background:linear-gradient(#f2f2f2,#cfcfcf);color:#000}
@@ -197,7 +199,7 @@ body.all-off .panels,body.all-off .chain{opacity:.4}
 .plate::before{content:attr(data-label);position:absolute;left:16px;top:7px;font-family:var(--mono);font-size:10px;letter-spacing:.18em;color:var(--dim)}
 .knob .l{text-transform:uppercase;letter-spacing:.12em;font-size:9px}
 .knob svg{overflow:visible}
-.knob .ptr{stroke:var(--led);filter:drop-shadow(0 0 2px rgba(255,200,61,.6))}
+.knob .ptr{stroke:var(--led);filter:drop-shadow(0 0 2px rgba(77,255,143,.6))}
 .mb-band{background:linear-gradient(#0e0e0e,#070707);border-color:#262626}
 .mb-band .head{font-family:var(--mono);font-size:10px;letter-spacing:.2em}
 .leds{flex:1;display:flex;justify-content:space-between;align-items:flex-end;gap:2px}
