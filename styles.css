@@ -685,13 +685,13 @@ body { position: relative; }
 .portal { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px; color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .portal-rings { position: relative; width: 64px; height: 64px; display: block; }
 .portal-rings i, .portal-rings b { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
-.portal-rings i { border: 1.5px solid var(--fg); animation: portal-pulse 7s cubic-bezier(.45,0,.55,1) infinite alternate; }
-.portal-rings i:nth-child(1) { width: 64px; height: 64px; animation-delay: -1.4s; }
-.portal-rings i:nth-child(2) { width: 42px; height: 42px; animation-delay: -.7s; }
+.portal-rings i { border: 1.5px solid var(--fg); animation: portal-pulse 4.5s cubic-bezier(.45,0,.55,1) infinite alternate; }
+.portal-rings i:nth-child(1) { width: 64px; height: 64px; animation-delay: -1.2s; }
+.portal-rings i:nth-child(2) { width: 42px; height: 42px; animation-delay: -.6s; }
 .portal-rings i:nth-child(3) { width: 22px; height: 22px; }
-.portal-rings b { width: 6px; height: 6px; background: var(--fg); animation: portal-dot 7s cubic-bezier(.45,0,.55,1) infinite alternate; }
-@keyframes portal-pulse { from { opacity: .35; transform: translate(-50%, -50%) scale(.88); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.12); } }
-@keyframes portal-dot { from { opacity: .55; transform: translate(-50%, -50%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.35); } }
+.portal-rings b { width: 6px; height: 6px; background: var(--fg); animation: portal-dot 4.5s cubic-bezier(.45,0,.55,1) infinite alternate; }
+@keyframes portal-pulse { from { opacity: .2; transform: translate(-50%, -50%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } }
+@keyframes portal-dot { from { opacity: .5; transform: translate(-50%, -50%) scale(.7); box-shadow: 0 0 0 0 rgba(232,232,230,0); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.5); box-shadow: 0 0 10px 2px rgba(232,232,230,.35); } }
 .portal-word { font-size: 14px; letter-spacing: .14em; text-transform: lowercase; color: var(--fg); opacity: .85; transform: translateY(-4px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
 .portal-word { transform: none; }
 .portal:hover .portal-word, .portal:focus-visible .portal-word { opacity: 1; }

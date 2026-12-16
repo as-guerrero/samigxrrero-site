@@ -23,7 +23,7 @@
 <link rel="icon" href="img/favicon-32.png?v=4" type="image/png" sizes="32x32">
 <link rel="icon" href="favicon.svg?v=4" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=4">
-<link rel="stylesheet" href="styles.css?v=20261216e">
+<link rel="stylesheet" href="styles.css?v=20261216f">
 </head>
 <body>
 
@@ -45,7 +45,7 @@
     </div>
     <a class="portal" href="https://apps.samigxrrero.com/" aria-label="Secret portal: Sami's apps">
       <span class="portal-rings" aria-hidden="true"><i></i><i></i><i></i><b></b></span>
-      <span class="portal-word" aria-hidden="true"><span class="pw-ghost">enter realm</span><span class="pw-live"><span class="pw-text">enter realm</span><span class="pw-caret"></span></span></span>
+      <span class="portal-word" aria-hidden="true"><span class="pw-ghost">click me ^</span><span class="pw-live"><span class="pw-text">click me ^</span><span class="pw-caret"></span></span></span>
     </a>
     <section class="about-contact" id="contact" aria-labelledby="contact-h">
       <h2 class="about-contact-h" id="contact-h">contact</h2>
@@ -58,11 +58,11 @@
 </div>
 <script src="site.js?v=20261204a"></script>
 <script>
-/* portal label: types "enter realm", lingers, erases, repeats */
+/* portal label: types "click me ^", lingers, erases, repeats */
 (() => {
   const el = document.querySelector('.portal .pw-text'); if (!el) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const word = 'enter realm'; let n = 0, dir = 1;
+  const word = 'click me ^'; let n = 0, dir = 1;
   const step = () => {
     n += dir; el.textContent = word.slice(0, n);
     let wait = dir > 0 ? 130 + Math.random() * 120 : 70;   // human typing, quicker erase
