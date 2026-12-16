@@ -705,3 +705,6 @@ body { position: relative; }
 @keyframes pw-blink { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .pw-caret { display: none; } }
 
+/* about: tighter, even rhythm bio -> portal -> contact so the page reads as one scroll */
+.portal { margin-top: clamp(24px, 4vw, 56px); }
+.about-contact { margin-top: 0; padding-top: clamp(24px, 4vw, 56px); }
