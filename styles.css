@@ -680,3 +680,31 @@ html, body { overflow-x: clip; }
 body { position: relative; }
 .egg { position: absolute; left: 0; right: 0; top: -64px; height: 64px; margin: 0; display: grid; place-items: center; text-align: center; font-family: 'Herr Von Muellerhoff', cursive; font-size: clamp(24px, 6vw, 30px); line-height: 1; color: var(--muted); pointer-events: none; user-select: none; }
 .egg em { font-style: normal; }
+
+/* about: secret portal to apps.samigxrrero.com (pulsing rings easter egg) */
+.portal { display: flex; flex-direction: column; align-items: center; gap: 22px; padding: 8px; margin-top: calc(clamp(56px, 8vw, 88px) + clamp(40px, 6vw, 64px)); color: var(--fg); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.portal-rings { position: relative; width: 96px; height: 96px; display: block; }
+.portal-rings i, .portal-rings b { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); }
+.portal-rings i { border: 1.5px solid var(--fg); animation: portal-pulse 4.5s cubic-bezier(.45,0,.55,1) infinite alternate; }
+.portal-rings i:nth-child(1) { width: 96px; height: 96px; animation-delay: -1.2s; }
+.portal-rings i:nth-child(2) { width: 64px; height: 64px; animation-delay: -.6s; }
+.portal-rings i:nth-child(3) { width: 34px; height: 34px; }
+.portal-rings b { width: 9px; height: 9px; background: var(--fg); animation: portal-dot 4.5s cubic-bezier(.45,0,.55,1) infinite alternate; }
+@keyframes portal-pulse { from { opacity: .2; transform: translate(-50%, -50%) scale(.8); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.2); } }
+@keyframes portal-dot { from { opacity: .5; transform: translate(-50%, -50%) scale(.7); box-shadow: 0 0 0 0 rgba(232,232,230,0); } to { opacity: 1; transform: translate(-50%, -50%) scale(1.5); box-shadow: 0 0 10px 2px rgba(232,232,230,.35); } }
+.portal-word { font-size: 16px; letter-spacing: .14em; text-transform: lowercase; color: var(--fg); opacity: .85; transform: translateY(-4px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.portal-word { transform: none; }
+.portal:hover .portal-word, .portal:focus-visible .portal-word { opacity: 1; }
+.portal:focus-visible { outline: 1px solid var(--dim); outline-offset: 6px; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .portal-rings i, .portal-rings b { animation: none; opacity: 1; } }
+.portal-word { display: grid; }
+.pw-ghost, .pw-live { grid-area: 1 / 1; white-space: pre; }
+.pw-ghost { visibility: hidden; }
+.pw-live { justify-self: center; }
+.pw-caret { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -.15em; background: currentColor; animation: pw-blink 1.1s steps(1) infinite; }
+@keyframes pw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pw-caret { display: none; } }
+
+/* about: tighter, even rhythm bio -> portal -> contact so the page reads as one scroll */
+.portal { margin-top: clamp(24px, 4vw, 56px); }
+.about-contact { margin-top: 0; padding-top: clamp(24px, 4vw, 56px); }
