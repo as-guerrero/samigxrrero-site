@@ -169,9 +169,9 @@ body.all-off .panels,body.all-off .chain{opacity:.4}
 .foot{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px;text-transform:lowercase}
 .foot{align-items:center;text-align:center}
 .foot .made{font-size:14px;color:var(--fg)}
-.foot .site{font-size:12px;color:var(--dim)}
+.foot .site{font-size:12px;color:var(--fg)}
 .foot-row{justify-content:center;gap:10px;margin-top:2px}
-.foot-link{display:inline-flex;align-items:center;gap:7px;height:18px;margin:8px 0;padding:0 6px;font-family:var(--mono);font-size:12px;color:var(--dim);border:0!important;background:none;text-transform:lowercase}
+.foot-link{display:inline-flex;align-items:center;gap:7px;height:18px;margin:8px 0;padding:0 6px;font-family:var(--mono);font-size:12px;color:var(--fg);border:0!important;background:none;text-transform:lowercase}
 .foot-link:active,.foot-link:hover{color:var(--led)}
 .foot-link svg{width:14px;height:14px}
 .foot-row .foot-link+.foot-link{border-left:1px solid var(--line)!important;padding-left:14px}
@@ -229,3 +229,14 @@ body.all-off .panels,body.all-off .chain{opacity:.4}
 .share-btn svg{width:22px;height:22px}
 .share-btn:active{border-color:var(--led);box-shadow:0 0 8px rgba(77,255,143,.35)}
 .sheet-close{width:100%;height:40px;margin-top:10px;border:1px solid #2c2c2c;color:var(--dim);letter-spacing:.15em}
+
+/* export sheet */
+.ex-name{display:flex;align-items:center;border:1px solid var(--line);background:#050505;height:44px;padding:0 12px;margin-top:6px}
+.ex-name input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font-size:16px;caret-color:var(--led)}
+.ex-name:focus-within{border-color:#8a8a8a}
+.ex-name span{color:var(--dim);font-size:14px}
+.ex-info{color:var(--dim);font-size:11px;letter-spacing:.12em;margin-top:8px;text-transform:lowercase}
+.ex-row{display:flex;gap:8px}
+.ex-row .sheet-close{flex:1}
+.ex-go{color:var(--bg)!important;background:linear-gradient(#f2f2f2,#cfcfcf)!important;border-color:#f2f2f2!important}
+.ex-name input::selection{background:var(--led);color:#000}

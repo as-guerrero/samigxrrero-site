@@ -29,7 +29,7 @@ const S = {
   mb:  { on: true, x1: 180, x2: 2800, ratio: 2.5, attack: 10, release: 150,
          bands: [{ thr: -18, gain: 0 }, { thr: -18, gain: 0 }, { thr: -18, gain: 0 }] },
   lim: { on: true, gain: 0, ceil: -0.3, release: 60 },
-  all: true, bits: 24, sel: 0, panel: 'eq', loop: false,
+  all: true, bits: 24, fmt: 'wav', sel: 0, panel: 'eq', loop: false,
 };
 
 /* ---------- helpers ---------- */
@@ -216,17 +216,22 @@ function renderTracks() {
 /* =========================================================
    EXPORT
    ========================================================= */
-async function exportWav() {
+async function exportWav(base) {
   if (!buffer) return;
+  base = base || `${fileName}_master`;
   stop(); $('#busy').classList.add('show');
   try {
-    const sr = buffer.sampleRate, len = buffer.length + Math.round(sr * 0.02);
+    const mp3 = S.fmt === 'mp3';
+    if (mp3) await loadLame();
+    // mp3 needs 32 / 44.1 / 48 kHz; anything else is rendered (resampled) at 44.1 kHz
+    let sr = buffer.sampleRate; if (mp3 && ![32000, 44100, 48000].includes(sr)) sr = 44100;
+    const len = Math.ceil(buffer.duration * sr) + Math.round(sr * 0.02);
     const off = new OfflineAudioContext(buffer.numberOfChannels, len, sr);
     const c = buildChain(off); // same settings + bypass states you're hearing
     const s = off.createBufferSource(); s.buffer = buffer; s.connect(c.input); c.output.connect(off.destination); s.start();
     const out = await off.startRendering();
-    const wav = encodeWav(out, S.bits);
-    await deliver(wav, `${fileName}_master.wav`);
+    if (mp3) await deliver(await encodeMp3(out), `${base}.mp3`);
+    else await deliver(encodeWav(out, S.bits), `${base}.wav`);
   } catch (e) { console.error(e); toast('export failed'); }
   $('#busy').classList.remove('show');
 }
@@ -255,6 +260,47 @@ function encodeWav(buf, bits) {
   return new Blob([ab], { type: 'audio/wav' });
 }
 
+// export sheet: rename the file, then render + save
+const cleanName = v => v.replace(/\.(wav|mp3)$/i, '').replace(/[\/\\:*?"<>|\u0000-\u001f]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+function exportSheet() {
+  if (!buffer) return;
+  let el = $('#exportSheet');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'exportSheet'; el.className = 'sheet';
+    el.innerHTML = `<div class="sheet-card plate" data-label="EXPORT"><label class="ex-name"><input id="exName" class="mono" type="text" spellcheck="false" autocomplete="off" autocapitalize="off" enterkeyhint="done"><span class="mono" id="exExt"></span></label><div class="mono ex-info" id="exInfo"></div><div class="ex-row"><button class="sheet-close mono" id="exCancel">CANCEL</button><button class="sheet-close ex-go mono" id="exGo">EXPORT</button></div></div>`;
+    document.body.appendChild(el);
+    const close = () => { el.classList.remove('open'); $('#exName').blur(); };
+    const go = () => { const n = cleanName($('#exName').value) || `${fileName}_master`; close(); exportWav(n); };
+    el.addEventListener('pointerdown', e => { if (e.target === el) close(); });
+    $('#exCancel').onclick = close; $('#exGo').onclick = go;
+    $('#exName').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') close(); });
+  }
+  const mp3 = S.fmt === 'mp3';
+  $('#exName').value = `${fileName}_master`;
+  $('#exExt').textContent = mp3 ? '.mp3' : '.wav';
+  $('#exInfo').textContent = mp3 ? 'mp3 · 320 kbps' : `wav · ${S.bits} bit · ${(buffer.sampleRate / 1000).toFixed(1).replace('.0', '')} khz`;
+  requestAnimationFrame(() => { el.classList.add('open'); const i = $('#exName'); i.focus(); i.select(); });
+}
+
+// MP3: LAME (lamejs, LGPL, vendor/lamejs.js), 320 kbps CBR, encoded on-device
+function loadLame() {
+  if (window.lamejs) return Promise.resolve();
+  return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/lamejs.js'; sc.onload = res; sc.onerror = () => rej(new Error('mp3 encoder missing')); document.head.appendChild(sc); });
+}
+async function encodeMp3(buf) {
+  const ch = Math.min(2, buf.numberOfChannels), n = buf.length, enc = new lamejs.Mp3Encoder(ch, buf.sampleRate, 320);
+  const toI16 = f => { const o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) o[i] = clamp(Math.round((f[i] + (Math.random() - Math.random()) / 32768) * 32767), -32768, 32767); return o; };
+  const L = toI16(buf.getChannelData(0)), R = ch > 1 ? toI16(buf.getChannelData(1)) : null;
+  const parts = [], F = 1152;
+  for (let i = 0; i < n; i += F) {
+    const d = R ? enc.encodeBuffer(L.subarray(i, i + F), R.subarray(i, i + F)) : enc.encodeBuffer(L.subarray(i, i + F));
+    if (d.length) parts.push(new Uint8Array(d));
+    if (i % (F * 400) === 0) await new Promise(r => setTimeout(r)); // keep the ui alive
+  }
+  const end = enc.flush(); if (end.length) parts.push(new Uint8Array(end));
+  return new Blob(parts, { type: 'audio/mpeg' });
+}
+
 // Inside the iOS app (Capacitor) use native Filesystem + Share sheet; in a browser fall back to Web Share / download.
 const Native = () => {
   const C = window.Capacitor;
@@ -278,7 +324,7 @@ async function deliver(blob, name) {
     try { await P.Share.share({ title: name, files: [uri] }); } catch (e) {} // sheet: Save to Files, AirDrop, etc.
     return;
   }
-  const file = new File([blob], name, { type: 'audio/wav' });
+  const file = new File([blob], name, { type: blob.type || 'audio/wav' });
   if (navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer:coarse)').matches) {
     try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
@@ -729,8 +775,8 @@ function buildTransport() {
   $('#fileName').onclick = () => { if (tracks.length > 1) $('#tracks').classList.toggle('open'); else $('#fileIn').click(); };
   wv.addEventListener('pointerdown', e => { if (!buffer) return; wv.setPointerCapture(e.pointerId); const r = wv.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * buffer.duration); });
   wv.addEventListener('pointermove', e => { if (!buffer || !wv.hasPointerCapture(e.pointerId)) return; const r = wv.getBoundingClientRect(); offset = clamp((e.clientX - r.left) / r.width, 0, 1) * buffer.duration; if (playing) seek(offset); });
-  document.querySelectorAll('#bitSel button').forEach(b => b.onclick = () => { S.bits = +b.dataset.b; document.querySelectorAll('#bitSel button').forEach(x => x.classList.toggle('on', x === b)); });
-  $('#exportBtn').onclick = exportWav;
+  document.querySelectorAll('#bitSel button').forEach(b => b.onclick = () => { S.fmt = b.dataset.b === 'mp3' ? 'mp3' : 'wav'; if (S.fmt === 'wav') S.bits = +b.dataset.b; $('#exportFmt').textContent = S.fmt === 'mp3' ? 'mp3 320' : 'wav'; document.querySelectorAll('#bitSel button').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#exportBtn').onclick = exportSheet;
   $('#shareBtn').onclick = shareApp;
   // keyboard (mac + hardware keyboards on iphone): space play/pause, arrows seek / switch track, L loop, B bypass all
   const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
