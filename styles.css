@@ -680,17 +680,3 @@ html, body { overflow-x: clip; }
 body { position: relative; }
 .egg { position: absolute; left: 0; right: 0; top: -64px; height: 64px; margin: 0; display: grid; place-items: center; text-align: center; font-family: 'Herr Von Muellerhoff', cursive; font-size: clamp(24px, 6vw, 30px); line-height: 1; color: var(--muted); pointer-events: none; user-select: none; }
 .egg em { font-style: normal; }
-
-/* apps portfolio (/apps/) */
-.apps { flex: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); align-content: start; gap: 56px; padding: clamp(28px, 5vw, 64px) 0 clamp(64px, 9vw, 120px); }
-.app { display: flex; gap: 28px; align-items: center; }
-.app-icon { flex: none; width: clamp(110px, 22vw, 168px); aspect-ratio: 1; border-radius: 22.5%; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: transform .6s var(--ease); }
-.app-icon:hover { transform: translateY(-4px); }
-.app-icon img { width: 100%; height: 100%; object-fit: cover; }
-.app-body { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.app-name { margin: 0; font-weight: 400; font-size: clamp(30px, 4vw, 42px); line-height: 1; }
-.app-line { margin: 0; color: var(--muted); font-size: 17px; line-height: 1.45; max-width: 42ch; }
-.app-links { margin: 4px 0 0; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 17px; }
-.app-links a { border-bottom: 1px solid var(--dim); }
-.app-soon { color: #5e5e5c; }
-@media (max-width: 520px) { .app { flex-direction: column; align-items: flex-start; } }
