@@ -697,4 +697,11 @@ body { position: relative; }
 .portal:hover .portal-word, .portal:focus-visible .portal-word { opacity: 1; }
 .portal:focus-visible { outline: 1px solid var(--dim); outline-offset: 6px; border-radius: 50%; }
 @media (prefers-reduced-motion: reduce) { .portal-rings i, .portal-rings b { animation: none; opacity: 1; } }
+.portal-word { display: grid; }
+.pw-ghost, .pw-live { grid-area: 1 / 1; white-space: pre; }
+.pw-ghost { visibility: hidden; }
+.pw-live { justify-self: start; }
+.pw-caret { display: inline-block; width: 1px; height: 1em; margin-left: 2px; vertical-align: -.15em; background: currentColor; animation: pw-blink 1.1s steps(1) infinite; }
+@keyframes pw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .pw-caret { display: none; } }
 
