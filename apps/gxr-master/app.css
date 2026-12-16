@@ -7,7 +7,7 @@
   --bg:#000; --fg:#f2f2f2; --dim:#6a6a6a; --line:#262626; --faint:#121212;
   --title:"Rubik Broken Fax", var(--mono);
   --led:#4dff8f;
-  --foot:"Tiro Devanagari Sanskrit", Georgia, serif; /* footer font: var(--title) | "Forum", serif | var(--mono) */
+  --foot:var(--mono); /* footer font: var(--title) | "Forum", serif | var(--mono) */
   --mono:"JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -165,14 +165,16 @@ body.all-off .panels,body.all-off .chain{opacity:.4}
 .export-btn:active:not(:disabled){background:var(--fg);color:var(--bg)}
 
 /* footer */
-.foot{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.foot{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:6px;font-family:var(--mono);font-size:13px;text-transform:lowercase}
 .foot{align-items:center;text-align:center}
-.foot .made{font-size:20px}
-.foot .site{font-size:15px;color:#bdbdbd}
+.foot .made{font-size:14px;color:var(--fg)}
+.foot .site{font-size:12px;color:var(--dim)}
 .foot-row{justify-content:center;gap:10px;margin-top:2px}
-.foot-link{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border:1px solid #2c2c2c;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #2c2c2c!important;background:linear-gradient(#1b1b1b,#0a0a0a)}
-.foot-link svg{width:15px;height:15px}
-.foot a{text-decoration:none;border-bottom:1px solid var(--dim)}
+.foot-link{display:inline-flex;align-items:center;gap:7px;height:18px;margin:8px 0;padding:0 6px;font-family:var(--mono);font-size:12px;color:var(--dim);border:0!important;background:none;text-transform:lowercase}
+.foot-link:active,.foot-link:hover{color:var(--led)}
+.foot-link svg{width:14px;height:14px}
+.foot-row .foot-link+.foot-link{border-left:1px solid var(--line)!important;padding-left:14px}
+.foot a{text-decoration:none;border-bottom:1px solid #333}
 .foot-row{display:flex;justify-content:center;align-items:center}
 
 /* overlays */
