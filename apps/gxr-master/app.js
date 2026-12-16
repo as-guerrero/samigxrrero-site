@@ -582,12 +582,11 @@ const SC_RANGE = 48;
 function makeScope(cv, o) {
   const s = { hist: [], W: 0, H: 0, x: null, drag: false };
   s.resize = () => { [s.W, s.H] = sizeCanvas(cv); s.x = cv.getContext('2d'); s.x.setTransform(DPR, 0, 0, DPR, 0, 0); };
-  let acc = null, tick = 0, env = -90;
-  s.push = (lvl, gr) => { // smooth (fast attack, slow release) and only scroll every 3rd frame
-    env = lvl > env ? env + (lvl - env) * 0.5 : env + (lvl - env) * 0.08;
-    if (!acc) acc = [env, gr]; else { acc[0] = Math.max(acc[0], env); acc[1] = Math.min(acc[1], gr); }
-    if (++tick % 3) return;
-    s.hist.push(acc); acc = null; const max = Math.ceil((s.W || 400) / 4); while (s.hist.length > max) s.hist.shift();
+  let acc = null, tick = 0;
+  s.push = (lvl, gr) => { // original bar look; scrolls every 2nd frame (half the old speed) keeping the peak of each pair
+    if (!acc) acc = [lvl, gr]; else { acc[0] = Math.max(acc[0], lvl); acc[1] = Math.min(acc[1], gr); }
+    if (++tick % 2) return;
+    s.hist.push(acc); acc = null; const max = Math.ceil((s.W || 400) / 3); while (s.hist.length > max) s.hist.shift();
   };
   const half = () => s.H / 2 - 6;
   const R = o.range || SC_RANGE, amp = d => clamp((d + R) / R, 0, 1) * half();
@@ -595,18 +594,16 @@ function makeScope(cv, o) {
     const x = s.x, W = s.W, H = s.H, c = H / 2; if (!x || !W) return;
     x.clearRect(0, 0, W, H);
     x.fillStyle = '#1c1c1c'; x.fillRect(0, Math.round(c), W, 1);
-    const t = amp(o.get()), n = s.hist.length, x0 = W - (n - 1) * 4;
-    if (n > 1) {
-      const top = s.hist.map(([l], i) => [x0 + i * 4, c - amp(l)]), bot = top.map(([xx, y]) => [xx, 2 * c - y]).reverse();
-      const shape = () => { x.beginPath(); smoothPath(x, top); x.lineTo(bot[0][0], bot[0][1]); smoothPath(x, bot, true); x.closePath(); };
-      shape(); x.fillStyle = '#2b2b2b'; x.fill();
-      // part above the threshold: brighter
-      x.save(); x.beginPath(); x.rect(0, 0, W, c - t); x.rect(0, c + t, W, H); x.clip(); shape(); x.fillStyle = 'rgba(242,242,242,.85)'; x.fill(); x.restore();
+    const t = amp(o.get()), n = s.hist.length, x0 = W - n * 3;
+    for (let i = 0; i < n; i++) {
+      const a = amp(s.hist[i][0]), xx = x0 + i * 3;
+      x.fillStyle = '#3d3d3d'; x.fillRect(xx, c - Math.min(a, t), 2, 2 * Math.min(a, t));
+      if (a > t) { x.fillStyle = '#f2f2f2'; x.fillRect(xx, c - a, 2, a - t); x.fillRect(xx, c + t, 2, a - t); }
     }
     // gain reduction trace
     x.beginPath(); let started = false;
-    for (let i = 0; i < n; i++) { const yy = 2 + clamp(-s.hist[i][1] / 24, 0, 1) * half(), xx = x0 + i * 4; started ? x.lineTo(xx, yy) : (x.moveTo(xx, yy), started = true); }
-    x.strokeStyle = 'rgba(77,255,143,.8)'; x.lineWidth = 1; x.stroke();
+    for (let i = 0; i < n; i++) { const yy = 2 + clamp(-s.hist[i][1] / 24, 0, 1) * half(), xx = x0 + i * 3; started ? x.lineTo(xx, yy) : (x.moveTo(xx, yy), started = true); }
+    x.strokeStyle = '#f2f2f2'; x.lineWidth = 1; x.stroke();
     // threshold lines (mirrored)
     x.setLineDash(s.drag ? [] : [4, 3]); x.strokeStyle = s.drag ? '#f2f2f2' : '#8a8a8a'; x.lineWidth = s.drag ? 1.5 : 1;
     x.beginPath(); x.moveTo(0, Math.round(c - t) + .5); x.lineTo(W, Math.round(c - t) + .5); x.moveTo(0, Math.round(c + t) + .5); x.lineTo(W, Math.round(c + t) + .5); x.stroke(); x.setLineDash([]);
