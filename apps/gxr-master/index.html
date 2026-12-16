@@ -13,11 +13,15 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <radialGradient id="kcap" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".45" stop-color="#1c1c1c"/><stop offset="1" stop-color="#050505"/></radialGradient>
+  <linearGradient id="kring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
+</defs></svg>
 <div id="app">
 
   <!-- HEADER -->
   <header class="top">
-    <h1 class="glitch" data-text="gxr master">gxr master</h1>
+    <h1 class="glitch" data-text="GXR MASTER">GXR MASTER</h1>
     <button class="icon-btn" id="loadBtn" aria-label="Load audio">
       <svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M12 8v8M8 12h8"/></svg>
     </button>
@@ -75,7 +79,7 @@
   <!-- PANELS -->
   <main class="panels">
     <!-- EQ -->
-    <section class="panel active" id="panel-eq">
+    <section class="panel plate active" id="panel-eq" data-label="EQ / 8 BAND">
       <canvas id="eqGraph" class="eq-graph"></canvas>
       <div class="bands" id="bandSel"></div>
       <div class="band-edit">
@@ -86,16 +90,16 @@
     </section>
 
     <!-- MULTIBAND -->
-    <section class="panel" id="panel-mb">
+    <section class="panel plate" id="panel-mb" data-label="MULTIBAND / 3 BAND">
       <div class="mb-bands" id="mbBands"></div>
       <div class="knobs" id="mbKnobs"></div>
     </section>
 
     <!-- LIMITER -->
-    <section class="panel" id="panel-lim">
+    <section class="panel plate" id="panel-lim" data-label="LIMITER">
       <div class="scope-wrap"><canvas id="limScope" class="lim-scope"></canvas><span class="scope-tag mono" id="limTag"></span></div>
       <div class="lim-meters">
-        <div class="hmeter gr" id="limGR"><i></i></div>
+        <div class="leds" id="limGR"></div>
         <span class="mono" id="limGRv">0.0</span>
       </div>
       <div class="knobs big" id="limKnobs"></div>

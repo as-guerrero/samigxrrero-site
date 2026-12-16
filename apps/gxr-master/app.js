@@ -304,21 +304,25 @@ async function shareApp() {
 function knob(o) {
   // o: {label,min,max,log,get,set,fmt,def,big}
   const el = document.createElement('div'); el.className = 'knob';
-  const TICKS = 25, A0 = 135, A1 = 405, R1 = 24, R2 = 28;
+  const TICKS = 25, A0 = 135, A1 = 405, RD = 27.5;
   let svg = '<svg viewBox="0 0 60 60">';
-  for (let i = 0; i < TICKS; i++) {
-    const a = (A0 + (A1 - A0) * i / (TICKS - 1)) * Math.PI / 180;
-    svg += `<line x1="${30 + R1 * Math.cos(a)}" y1="${30 + R1 * Math.sin(a)}" x2="${30 + R2 * Math.cos(a)}" y2="${30 + R2 * Math.sin(a)}" stroke-width="2"/>`;
+  for (let i = 0; i < TICKS; i++) { // dot scale, like a hardware panel
+    const a = (A0 + (A1 - A0) * i / (TICKS - 1)) * Math.PI / 180, big = i % 6 === 0;
+    svg += `<circle class="dot" cx="${(30 + RD * Math.cos(a)).toFixed(2)}" cy="${(30 + RD * Math.sin(a)).toFixed(2)}" r="${big ? 1.6 : 1.05}" stroke="none"/>`;
   }
-  svg += '<circle cx="30" cy="30" r="16" stroke="#333"/><line class="ptr" x1="30" y1="30" x2="30" y2="17" stroke-width="2"/></svg>';
+  svg += '<circle cx="30" cy="31.2" r="21" fill="#000" stroke="none" opacity=".7"/>'; // drop shadow
+  svg += '<circle cx="30" cy="30" r="21" fill="url(#kring)" stroke="#000" stroke-width="1"/>';
+  let knurl = ''; for (let i = 0; i < 48; i++) { const a = i / 48 * Math.PI * 2; knurl += `M${(30 + 18.2 * Math.cos(a)).toFixed(2)} ${(30 + 18.2 * Math.sin(a)).toFixed(2)}L${(30 + 20.6 * Math.cos(a)).toFixed(2)} ${(30 + 20.6 * Math.sin(a)).toFixed(2)}`; }
+  svg += `<g class="rot"><path d="${knurl}" stroke="#000" stroke-width=".9" opacity=".8"/><circle cx="30" cy="30" r="17" fill="url(#kcap)" stroke="#000" stroke-width=".8"/><line class="ptr" x1="30" y1="22" x2="30" y2="11.5" stroke-width="2.2" stroke-linecap="round"/></g>`;
+  svg += '<circle cx="30" cy="30" r="16.5" fill="none" stroke="rgba(255,255,255,.07)" stroke-width=".8"/></svg>';
   el.innerHTML = svg + '<span class="v"></span><span class="l"></span>';
   el.querySelector('.l').textContent = o.label;
-  const lines = [...el.querySelectorAll('line:not(.ptr)')], ptr = el.querySelector('.ptr'), vEl = el.querySelector('.v');
+  const lines = [...el.querySelectorAll('.dot')], ptr = el.querySelector('.rot'), vEl = el.querySelector('.v');
   const toN = v => o.log ? Math.log(v / o.min) / Math.log(o.max / o.min) : (v - o.min) / (o.max - o.min);
   const fromN = n => o.log ? o.min * Math.pow(o.max / o.min, n) : o.min + n * (o.max - o.min);
   el.render = () => {
     const n = clamp(toN(o.get()), 0, 1), on = Math.round(n * (TICKS - 1));
-    lines.forEach((l, i) => l.setAttribute('stroke', i <= on ? '#f2f2f2' : '#2a2a2a'));
+    lines.forEach((l, i) => l.setAttribute('fill', i <= on ? '#f2f2f2' : '#333'));
     ptr.setAttribute('transform', `rotate(${-135 + n * 270} 30 30)`);
     vEl.textContent = o.fmt(o.get());
   };
@@ -540,19 +544,26 @@ function makeScope(cv, o) {
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
   return s;
 }
-let limScope, limKnobs = [];
+let limScope, limKnobs = [], limLed = () => {};
 const levelOf = (an, buf) => { an.getFloatTimeDomainData(buf); let p = 0; for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > p) p = a; } return a2db(p); };
 
 /* =========================================================
    UI: multiband + limiter
    ========================================================= */
 const BAND_ICON = ['M2 12h6c4 0 6-9 20-9', 'M2 12c6 0 7-9 13-9s7 9 13 9', 'M2 3c14 0 16 9 20 9h6'];
-const mbScopes = [];
+const mbScopes = [], mbLeds = [];
+const LED_DB = [20, 16, 10, 7, 5, 4, 3, 2, 1];
+function ledLadder(el) {
+  el.classList.add('leds'); el.innerHTML = '<span class="gr">GR</span>' + LED_DB.map(d => `<span><i></i>${d}</span>`).join('');
+  const dots = [...el.querySelectorAll('i')];
+  return gr => dots.forEach((d, i) => d.classList.toggle('lit', gr >= LED_DB[i]));
+}
 function buildMB() {
   const wrap = $('#mbBands');
   S.mb.bands.forEach((bd, i) => {
     const col = document.createElement('div'); col.className = 'mb-band';
-    col.innerHTML = `<div class="head"><svg viewBox="0 0 30 14"><path d="${BAND_ICON[i]}"/></svg></div><canvas class="mb-scope"></canvas><span class="mono thr"></span>`;
+    col.innerHTML = `<div class="head"><svg viewBox="0 0 30 14"><path d="${BAND_ICON[i]}"/></svg>${['LOW', 'MID', 'HIGH'][i]}</div><div class="ladder"></div><canvas class="mb-scope"></canvas><span class="mono thr"></span>`;
+    mbLeds.push(ledLadder(col.querySelector('.ladder')));
     const val = col.querySelector('.thr');
     const show = () => val.textContent = bd.thr.toFixed(0) + ' db';
     mbScopes.push(makeScope(col.querySelector('canvas'), { min: -48, max: 0, def: -18, get: () => bd.thr, set: v => bd.thr = v, after: show }));
@@ -570,7 +581,8 @@ function buildMB() {
 }
 function buildLim() {
   const L = S.lim, k = $('#limKnobs');
-  const tag = () => $('#limTag').textContent = 'ceiling ' + L.ceil.toFixed(1);
+  limLed = ledLadder($('#limGR'));
+  const tag = () => $('#limTag').textContent = 'CEILING ' + L.ceil.toFixed(1);
   limScope = makeScope($('#limScope'), { range: 24, min: -12, max: 0, def: -0.3, get: () => L.ceil, set: v => L.ceil = v, after: () => { tag(); limKnobs.forEach(x => x.render()); } });
   tag();
   limKnobs = [
@@ -671,7 +683,7 @@ function loop() {
   }
   if (S.panel === 'mb') mbScopes.forEach(s => s.draw());
   const lr = chain.lc.reduction;
-  $('#limGR i').style.width = clamp(-lr / 24, 0, 1) * 100 + '%';
+  limLed(-lr); chain.comp.forEach((c, i) => mbLeds[i](-c.reduction));
   $('#limGRv').textContent = (-lr).toFixed(1);
   if (S.panel === 'lim') limScope.draw();
 }
@@ -679,6 +691,7 @@ function loop() {
 window.__gx = { S, buildChain, encodeWav, loadFiles }; // handy for debugging in Safari Web Inspector
 
 /* ---------- boot ---------- */
+document.querySelectorAll('.pwr').forEach(b => b.insertAdjacentHTML('beforeend', '<i class="led"></i>'));
 buildChainUI(); buildEQ(); buildMB(); buildLim(); buildTransport();
 const onResize = () => { resizeGraph(); resizeWave(); limScope.resize(); mbScopes.forEach(s => s.resize()); };
 addEventListener('resize', onResize);
