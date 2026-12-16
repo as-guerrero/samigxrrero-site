@@ -288,14 +288,70 @@ async function deliver(blob, name) {
 }
 function b64of(u8) { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
 
-async function shareApp() {
-  const data = { title: 'gxr master', text: 'master your tracks on iphone', url: LINKS.appStore };
-  const P = Native();
-  try {
-    if (P && P.Share) return await P.Share.share(data);
-    if (navigator.share) return await navigator.share(data);
-    await navigator.clipboard.writeText(LINKS.appStore); toast('link copied');
-  } catch (e) {}
+// share sheet: Instagram, socials, messages, copy link, plus the phone's own share sheet
+const SHARE_TEXT = 'GXR MASTER: master your tracks on iPhone. 8-band EQ, multiband, limiter.';
+const SHARE_ICONS = {
+  ig: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".9" class="fill"/>',
+  x: '<path d="M4 4l16 16M20 4L4 20"/>',
+  th: '<path d="M16.5 11.2c-.6-3-4.8-3.6-6.4-1.2-1.4 2.2.2 5.2 3 4.8 3.4-.5 3.7-5.6.4-6.8M12 21a9 9 0 1 1 8.4-12"/>',
+  fb: '<path d="M14 21v-8h3l.5-3.5H14V7.6c0-1 .4-1.6 1.7-1.6h1.9V3.1A23 23 0 0 0 15 3c-2.6 0-4.4 1.6-4.4 4.5v2H7.7V13h2.9v8"/>',
+  wa: '<path d="M4 20l1.3-4A8.5 8.5 0 1 1 8.3 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 .8c-1-.5-1.8-1.3-2.3-2.3l.8-1-1-2z" class="fill"/>',
+  sms: '<path d="M4 5h16v11H9l-5 4z"/>',
+  mail: '<rect x="3" y="5" width="18" height="14"/><path d="M3 6l9 7 9-7"/>',
+  link: '<path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/>',
+  more: '<circle cx="6" cy="12" r="1.4" class="fill"/><circle cx="12" cy="12" r="1.4" class="fill"/><circle cx="18" cy="12" r="1.4" class="fill"/>',
+};
+function shareTargets() {
+  const u = encodeURIComponent(LINKS.appStore), t = encodeURIComponent(SHARE_TEXT), tu = encodeURIComponent(SHARE_TEXT + ' ' + LINKS.appStore);
+  return [
+    { id: 'ig', label: 'Instagram', run: async () => { await copyLink(true); openExt('instagram://story-camera', 'https://instagram.com/'); toast('link copied, paste it in your story or bio'); } },
+    { id: 'x', label: 'X', href: `https://x.com/intent/post?text=${t}&url=${u}` },
+    { id: 'th', label: 'Threads', href: `https://www.threads.net/intent/post?text=${tu}` },
+    { id: 'fb', label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}` },
+    { id: 'wa', label: 'WhatsApp', href: `https://wa.me/?text=${tu}` },
+    { id: 'sms', label: 'Messages', href: `sms:&body=${tu}` },
+    { id: 'mail', label: 'Email', href: `mailto:?subject=${encodeURIComponent('GXR MASTER')}&body=${tu}` },
+    { id: 'link', label: 'Copy link', run: () => copyLink() },
+    { id: 'more', label: 'More', run: nativeShare, hide: () => !(Native() || navigator.share) },
+  ];
+}
+async function copyLink(quiet) {
+  try { await navigator.clipboard.writeText(LINKS.appStore); }
+  catch (e) { const i = document.createElement('textarea'); i.value = LINKS.appStore; document.body.appendChild(i); i.select(); try { document.execCommand('copy'); } catch (_) {} i.remove(); }
+  if (!quiet) toast('link copied');
+}
+function openExt(appUrl, webUrl) {
+  // try the app first, fall back to the web if nothing opened
+  const t = setTimeout(() => window.open(webUrl, '_blank'), 900);
+  addEventListener('blur', () => clearTimeout(t), { once: true });
+  location.href = appUrl;
+}
+async function nativeShare() {
+  const data = { title: 'GXR MASTER', text: SHARE_TEXT, url: LINKS.appStore }, P = Native();
+  try { if (P && P.Share) await P.Share.share(data); else if (navigator.share) await navigator.share(data); } catch (e) {}
+}
+function shareApp() {
+  let el = $('#shareSheet');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'shareSheet'; el.className = 'sheet';
+    el.innerHTML = '<div class="sheet-card plate" data-label="SHARE GXR MASTER"><div class="share-grid"></div><button class="sheet-close mono">CLOSE</button></div>';
+    const grid = el.querySelector('.share-grid');
+    shareTargets().forEach(s => {
+      if (s.hide && s.hide()) return;
+      const b = document.createElement(s.href ? 'a' : 'button');
+      b.className = 'share-btn';
+      if (s.href) { b.href = s.href; b.target = '_blank'; b.rel = 'noopener'; }
+      b.innerHTML = `<svg viewBox="0 0 24 24">${SHARE_ICONS[s.id]}</svg><span></span>`;
+      b.querySelector('span').textContent = s.label;
+      b.addEventListener('click', e => { if (s.run) { e.preventDefault(); s.run(); } close(); });
+      grid.appendChild(b);
+    });
+    const close = () => el.classList.remove('open');
+    el.addEventListener('click', e => { if (e.target === el) close(); });
+    el.querySelector('.sheet-close').onclick = close;
+    document.body.appendChild(el);
+  }
+  requestAnimationFrame(() => el.classList.add('open'));
 }
 
 /* =========================================================

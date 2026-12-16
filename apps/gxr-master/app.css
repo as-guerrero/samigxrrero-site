@@ -215,3 +215,14 @@ body.all-off .panels,body.all-off .chain{opacity:.4}
 #mbKnobs{flex-wrap:nowrap;gap:0}
 #mbKnobs .knob{width:auto;flex:1}
 #mbKnobs .knob svg{width:52px;height:52px}
+
+/* share sheet */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.open{opacity:1;pointer-events:auto}
+.sheet-card{width:min(520px,100%);margin:0 10px calc(env(safe-area-inset-bottom) + 10px);transform:translateY(20px);transition:transform .25s}
+.sheet.open .sheet-card{transform:none}
+.share-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.share-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:78px;border:1px solid #2c2c2c;background:linear-gradient(#1b1b1b,#0a0a0a);box-shadow:inset 0 1px 0 rgba(255,255,255,.07);color:var(--fg);text-decoration:none;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.share-btn svg{width:22px;height:22px}
+.share-btn:active{border-color:var(--led);box-shadow:0 0 8px rgba(77,255,143,.35)}
+.sheet-close{width:100%;height:40px;margin-top:10px;border:1px solid #2c2c2c;color:var(--dim);letter-spacing:.15em}
