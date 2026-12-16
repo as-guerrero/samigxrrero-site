@@ -38,6 +38,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const db2a = d => Math.pow(10, d / 20);
 const a2db = a => 20 * Math.log10(Math.max(a, 1e-9));
 const fmtHz = f => f >= 1000 ? (f / 1000).toFixed(f >= 10000 ? 1 : 2).replace(/\.?0+$/, '') + 'k' : Math.round(f) + '';
+const fmtHzU = f => f >= 1000 ? (f / 1000).toFixed(1).replace(/\.0$/, '') + ' kHz' : Math.round(f) + ' Hz';
 const fmtDb = d => (d > 0 ? '+' : '') + d.toFixed(1);
 const fmtT = s => { s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); };
 const BIQ = { lc: 'highpass', ls: 'lowshelf', pk: 'peaking', nt: 'notch', hs: 'highshelf', hc: 'lowpass' };
@@ -628,8 +629,8 @@ function buildMB() {
   });
   const m = S.mb, k = $('#mbKnobs');
   [
-    knob({ label: 'lo x', min: 40, max: 1000, log: true, get: () => m.x1, set: v => m.x1 = Math.min(v, m.x2 / 1.5), fmt: fmtHz, def: 180 }),
-    knob({ label: 'hi x', min: 800, max: 12000, log: true, get: () => m.x2, set: v => m.x2 = Math.max(v, m.x1 * 1.5), fmt: fmtHz, def: 2800 }),
+    knob({ label: 'low', min: 40, max: 1000, log: true, get: () => m.x1, set: v => m.x1 = Math.min(v, m.x2 / 1.5), fmt: fmtHzU, def: 180 }),
+    knob({ label: 'high', min: 800, max: 12000, log: true, get: () => m.x2, set: v => m.x2 = Math.max(v, m.x1 * 1.5), fmt: fmtHzU, def: 2800 }),
     knob({ label: 'ratio', min: 1, max: 10, log: true, get: () => m.ratio, set: v => m.ratio = v, fmt: v => v.toFixed(1) + ':1', def: 2.5 }),
     knob({ label: 'atk', min: 0.5, max: 100, log: true, get: () => m.attack, set: v => m.attack = v, fmt: v => v.toFixed(v < 10 ? 1 : 0), def: 10 }),
     knob({ label: 'rel', min: 20, max: 1000, log: true, get: () => m.release, set: v => m.release = v, fmt: v => v.toFixed(0), def: 150 }),
