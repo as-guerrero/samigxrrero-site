@@ -394,6 +394,12 @@ function knob(o) {
     const n = clamp(n0 + (y0 - e.clientY) / (e.shiftKey ? 600 : 160), 0, 1);
     o.set(fromN(n)); el.render(); update();
   });
+  // mac: trackpad / mouse wheel turns the knob
+  el.addEventListener('wheel', e => {
+    e.preventDefault();
+    const n = clamp(toN(o.get()) - e.deltaY / (e.shiftKey ? 2400 : 600), 0, 1);
+    o.set(fromN(n)); el.render(); update();
+  }, { passive: false });
   el.render();
   return el;
 }
@@ -466,6 +472,29 @@ const yg = y => (GH / 2 - y) / (GH / 2 - 14) * GMAX;
 function nodeY(b) { return HAS_GAIN[b.type] && b.on ? gy(b.g) : GH / 2; }
 
 let specData = null;
+const specMem = {};
+function specCurve(data, key) {
+  const bins = data.length, sr = ctx.sampleRate, hz = sr / 2 / bins, STEP = 4, OCT = 1 / 12;
+  const out = [], mem = specMem[key] || (specMem[key] = []);
+  let k = 0;
+  for (let x = 0; x <= GW; x += STEP, k++) {
+    const f = xf(x), lo = Math.max(1, Math.floor(f * Math.pow(2, -OCT) / hz)), hi = Math.min(bins - 1, Math.ceil(f * Math.pow(2, OCT) / hz));
+    let p = 0, n = 0;
+    for (let i = lo; i <= hi; i++) { p += Math.pow(10, data[i] / 10); n++; } // average power, not dB, so peaks stay honest
+    let d = 10 * Math.log10(p / Math.max(n, 1) + 1e-12) + 4.5 * Math.log2(f / 1000);
+    const prev = mem[k] ?? d; d = d > prev ? prev + (d - prev) * 0.6 : prev + (d - prev) * 0.18; // fast rise, slow fall
+    mem[k] = d; out.push([x, d]);
+  }
+  return out;
+}
+function smoothPath(c, p, cont) { // Catmull-Rom style smoothing through the points
+  if (!p.length) return;
+  cont ? c.lineTo(p[0][0], p[0][1]) : c.moveTo(p[0][0], p[0][1]);
+  for (let i = 0; i < p.length - 1; i++) {
+    const p0 = p[i - 1] || p[i], p1 = p[i], p2 = p[i + 1], p3 = p[i + 2] || p2;
+    c.bezierCurveTo(p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]);
+  }
+}
 function drawEQ() {
   if (!gx || S.panel !== 'eq') return;
   const set = (p, v) => p.value = v;
@@ -479,25 +508,16 @@ function drawEQ() {
   gx.fillStyle = '#3a3a3a'; gx.font = `10px ${getComputedStyle(document.body).getPropertyValue('--mono')}`;
   [[100, '100'], [1000, '1k'], [10000, '10k']].forEach(([f, t]) => gx.fillText(t, fx(f) + 3, GH - 4));
 
-  // spectrum
+  // spectrum: 1/12-octave smoothing (accurate but not blocky) + time smoothing, drawn as a smooth curve
   if (specData && playing) {
-    const bins = specData.length, sr = ctx.sampleRate;
-    gx.beginPath(); gx.moveTo(0, GH);
-    for (let x = 0; x <= GW; x += 2) {
-      const f = xf(x), bi = Math.min(bins - 1, Math.round(f / (sr / 2) * bins));
-      const d = specData[bi] + 4.5 * Math.log2(f / 1000); // ~4.5dB/oct tilt so mixes look flat
-      gx.lineTo(x, clamp(GH - (d + 90) / 80 * GH, 0, GH));
-    }
-    gx.lineTo(GW, GH); gx.closePath(); gx.fillStyle = 'rgba(255,255,255,.09)'; gx.fill();
-    if (inSpec) { // pre-EQ spectrum as a thin outline, so you see what the EQ changed
-      gx.beginPath();
-      for (let x = 0; x <= GW; x += 2) {
-        const f = xf(x), bi = Math.min(bins - 1, Math.round(f / (sr / 2) * bins));
-        const d = inSpec[bi] + 4.5 * Math.log2(f / 1000), yy = clamp(GH - (d + 90) / 80 * GH, 0, GH);
-        x ? gx.lineTo(x, yy) : gx.moveTo(x, yy);
-      }
-      gx.strokeStyle = 'rgba(255,255,255,.22)'; gx.lineWidth = 1; gx.stroke();
-    }
+    const pts = specCurve(specData, 'post'), ipts = inSpec ? specCurve(inSpec, 'pre') : null;
+    const toY = d => clamp(GH - (d + 90) / 80 * GH, 0, GH);
+    gx.beginPath(); gx.moveTo(0, GH); smoothPath(gx, pts.map(([x, d]) => [x, toY(d)]), true);
+    gx.lineTo(GW, GH); gx.closePath();
+    const grd = gx.createLinearGradient(0, 0, 0, GH); grd.addColorStop(0, 'rgba(242,242,242,.16)'); grd.addColorStop(1, 'rgba(242,242,242,.02)');
+    gx.fillStyle = grd; gx.fill();
+    gx.beginPath(); smoothPath(gx, pts.map(([x, d]) => [x, toY(d)])); gx.strokeStyle = 'rgba(242,242,242,.35)'; gx.lineWidth = 1; gx.stroke();
+    if (ipts) { gx.beginPath(); smoothPath(gx, ipts.map(([x, d]) => [x, toY(d)])); gx.strokeStyle = 'rgba(77,255,143,.35)'; gx.lineWidth = 1; gx.stroke(); }
   }
 
   // curve
@@ -562,23 +582,31 @@ const SC_RANGE = 48;
 function makeScope(cv, o) {
   const s = { hist: [], W: 0, H: 0, x: null, drag: false };
   s.resize = () => { [s.W, s.H] = sizeCanvas(cv); s.x = cv.getContext('2d'); s.x.setTransform(DPR, 0, 0, DPR, 0, 0); };
-  s.push = (lvl, gr) => { s.hist.push([lvl, gr]); const max = Math.ceil((s.W || 400) / 3); while (s.hist.length > max) s.hist.shift(); };
+  let acc = null, tick = 0, env = -90;
+  s.push = (lvl, gr) => { // smooth (fast attack, slow release) and only scroll every 3rd frame
+    env = lvl > env ? env + (lvl - env) * 0.5 : env + (lvl - env) * 0.08;
+    if (!acc) acc = [env, gr]; else { acc[0] = Math.max(acc[0], env); acc[1] = Math.min(acc[1], gr); }
+    if (++tick % 3) return;
+    s.hist.push(acc); acc = null; const max = Math.ceil((s.W || 400) / 4); while (s.hist.length > max) s.hist.shift();
+  };
   const half = () => s.H / 2 - 6;
   const R = o.range || SC_RANGE, amp = d => clamp((d + R) / R, 0, 1) * half();
   s.draw = () => {
     const x = s.x, W = s.W, H = s.H, c = H / 2; if (!x || !W) return;
     x.clearRect(0, 0, W, H);
     x.fillStyle = '#1c1c1c'; x.fillRect(0, Math.round(c), W, 1);
-    const t = amp(o.get()), n = s.hist.length, x0 = W - n * 3;
-    for (let i = 0; i < n; i++) {
-      const a = amp(s.hist[i][0]), xx = x0 + i * 3;
-      x.fillStyle = '#3d3d3d'; x.fillRect(xx, c - Math.min(a, t), 2, 2 * Math.min(a, t));
-      if (a > t) { x.fillStyle = '#f2f2f2'; x.fillRect(xx, c - a, 2, a - t); x.fillRect(xx, c + t, 2, a - t); }
+    const t = amp(o.get()), n = s.hist.length, x0 = W - (n - 1) * 4;
+    if (n > 1) {
+      const top = s.hist.map(([l], i) => [x0 + i * 4, c - amp(l)]), bot = top.map(([xx, y]) => [xx, 2 * c - y]).reverse();
+      const shape = () => { x.beginPath(); smoothPath(x, top); x.lineTo(bot[0][0], bot[0][1]); smoothPath(x, bot, true); x.closePath(); };
+      shape(); x.fillStyle = '#2b2b2b'; x.fill();
+      // part above the threshold: brighter
+      x.save(); x.beginPath(); x.rect(0, 0, W, c - t); x.rect(0, c + t, W, H); x.clip(); shape(); x.fillStyle = 'rgba(242,242,242,.85)'; x.fill(); x.restore();
     }
     // gain reduction trace
     x.beginPath(); let started = false;
-    for (let i = 0; i < n; i++) { const yy = 2 + clamp(-s.hist[i][1] / 24, 0, 1) * half(), xx = x0 + i * 3; started ? x.lineTo(xx, yy) : (x.moveTo(xx, yy), started = true); }
-    x.strokeStyle = '#f2f2f2'; x.lineWidth = 1; x.stroke();
+    for (let i = 0; i < n; i++) { const yy = 2 + clamp(-s.hist[i][1] / 24, 0, 1) * half(), xx = x0 + i * 4; started ? x.lineTo(xx, yy) : (x.moveTo(xx, yy), started = true); }
+    x.strokeStyle = 'rgba(77,255,143,.8)'; x.lineWidth = 1; x.stroke();
     // threshold lines (mirrored)
     x.setLineDash(s.drag ? [] : [4, 3]); x.strokeStyle = s.drag ? '#f2f2f2' : '#8a8a8a'; x.lineWidth = s.drag ? 1.5 : 1;
     x.beginPath(); x.moveTo(0, Math.round(c - t) + .5); x.lineTo(W, Math.round(c - t) + .5); x.moveTo(0, Math.round(c + t) + .5); x.lineTo(W, Math.round(c + t) + .5); x.stroke(); x.setLineDash([]);
@@ -707,6 +735,24 @@ function buildTransport() {
   document.querySelectorAll('#bitSel button').forEach(b => b.onclick = () => { S.bits = +b.dataset.b; document.querySelectorAll('#bitSel button').forEach(x => x.classList.toggle('on', x === b)); });
   $('#exportBtn').onclick = exportWav;
   $('#shareBtn').onclick = shareApp;
+  // keyboard (mac + hardware keyboards on iphone): space play/pause, arrows seek / switch track, L loop, B bypass all
+  const typing = t => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  addEventListener('keydown', e => {
+    if (typing(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === ' ' || e.code === 'Space') {
+      e.preventDefault();
+      if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+      if (!e.repeat) { if (!buffer) $('#fileIn').click(); else if (playing) stop(); else play(); }
+    } else if (!buffer) return;
+    else if (k === 'ArrowLeft' || k === 'ArrowRight') { e.preventDefault(); seek(pos() + (k === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 15 : 5)); }
+    else if ((k === 'ArrowUp' || k === 'ArrowDown') && tracks.length > 1) { e.preventDefault(); selectTrack((cur + (k === 'ArrowUp' ? -1 : 1) + tracks.length) % tracks.length); }
+    else if (k === 'l' || k === 'L') $('#loopBtn').click();
+    else if (k === 'b' || k === 'B') $('#allPwr').click();
+    else if (k === 'Home' || k === '0') seek(0);
+  });
+  // stop a focused button from also firing on the space key-up
+  addEventListener('keyup', e => { if ((e.key === ' ' || e.code === 'Space') && !typing(e.target)) e.preventDefault(); });
   // desktop drag & drop for previewing
   addEventListener('dragover', e => e.preventDefault());
   addEventListener('drop', e => { e.preventDefault(); loadFiles(e.dataTransfer.files); });
@@ -719,6 +765,7 @@ function buildTransport() {
 let td = null, lvBuf = null, inSpec = null, peakHold = -90, holdT = 0;
 function loop() {
   requestAnimationFrame(loop);
+  drawTitle();
   drawWave();
   if (buffer) $('#time').textContent = fmtT(pos()) + ' / ' + fmtT(buffer.duration);
   if (!ctx) return;
@@ -747,10 +794,58 @@ function loop() {
 
 window.__gx = { S, buildChain, encodeWav, loadFiles }; // handy for debugging in Safari Web Inspector
 
+/* ---------- title: waveform scope + wavy displacement + cryptic scramble ---------- */
+const tsc = $('#titleScope'), tnoise = $('#wavyNoise'), tmap = $('#wavyMap'), tEl = $('#title');
+let tx, TW, TH, tPhase = 0, burst = 0, tBuf = null;
+function fitTitle() { // as big as fits beside the [+] box, max ~ the box height
+  tEl.style.fontSize = '46px';
+  const avail = tEl.parentElement.clientWidth, w = tEl.scrollWidth;
+  const room = avail * 0.9; if (w > room) tEl.style.fontSize = Math.floor(46 * room / w) + 'px';
+}
+function resizeTitle() { fitTitle(); [TW, TH] = sizeCanvas(tsc); tx = tsc.getContext('2d'); tx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+function drawTitle(now) {
+  if (!tx) return;
+  tPhase += 0.03;
+  // waveform behind the title: live output when playing, a slow idle signal otherwise
+  let data = null;
+  if (playing && outTap) { if (!tBuf) tBuf = new Float32Array(outTap.fftSize); outTap.getFloatTimeDomainData(tBuf); data = tBuf; }
+  tx.clearRect(0, 0, TW, TH);
+  const mid = TH / 2, N = 160;
+  for (let pass = 0; pass < 2; pass++) {
+    tx.beginPath();
+    for (let i = 0; i <= N; i++) {
+      const x = i / N * TW;
+      let v = data ? data[Math.floor(i / N * (data.length - 1))] * 1.6
+        : 0.28 * Math.sin(i * 0.11 + tPhase * 2) * Math.sin(i * 0.023 - tPhase) + 0.08 * Math.sin(i * 0.9 + tPhase * 7);
+      if (pass) v *= -0.6;
+      const y = mid + clamp(v, -1, 1) * (mid - 2);
+      i ? tx.lineTo(x, y) : tx.moveTo(x, y);
+    }
+    tx.strokeStyle = pass ? 'rgba(77,255,143,.55)' : 'rgba(242,242,242,.6)'; tx.lineWidth = 1; tx.stroke();
+  }
+  // wavy displacement on the letters: gentle drift, bigger in bursts
+  burst *= 0.92;
+  const level = data ? Math.min(1, Math.abs(data[0]) * 3) : 0;
+  tmap.setAttribute('scale', (2.5 + burst * 18 + level * 6).toFixed(1));
+  tnoise.setAttribute('baseFrequency', `0.002 ${(0.06 + 0.03 * Math.sin(tPhase)).toFixed(3)}`);
+}
+const GLYPHS = '#/\\|_-=+<>01░▒▓▚▞';
+function scramble() {
+  const target = 'GXR MASTER'; let f = 0; burst = 1;
+  const id = setInterval(() => {
+    f++;
+    const s = [...target].map((ch, i) => ch === ' ' ? ' ' : (f > 3 + i * 1.2 ? ch : GLYPHS[Math.random() * GLYPHS.length | 0])).join('');
+    tEl.textContent = s; tEl.dataset.text = s;
+    if (f > 18) { clearInterval(id); tEl.textContent = target; tEl.dataset.text = target; }
+  }, 45);
+  setTimeout(scramble, 4000 + Math.random() * 5000);
+}
+setTimeout(scramble, 1800);
+
 /* ---------- boot ---------- */
 document.querySelectorAll('.pwr').forEach(b => b.insertAdjacentHTML('beforeend', '<i class="led"></i>'));
 buildChainUI(); buildEQ(); buildMB(); buildLim(); buildTransport();
-const onResize = () => { resizeGraph(); resizeWave(); limScope.resize(); mbScopes.forEach(s => s.resize()); };
+const onResize = () => { resizeTitle(); resizeGraph(); resizeWave(); limScope.resize(); mbScopes.forEach(s => s.resize()); };
 addEventListener('resize', onResize);
 document.fonts && document.fonts.ready.then(onResize);
 onResize(); loop();

@@ -14,6 +14,7 @@
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <filter id="wavy" x="-5%" y="-30%" width="110%" height="160%"><feTurbulence id="wavyNoise" type="turbulence" baseFrequency="0.002 0.09" numOctaves="1" seed="3" result="n"/><feDisplacementMap id="wavyMap" in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G"/></filter>
   <radialGradient id="kcap" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#4a4a4a"/><stop offset=".45" stop-color="#1c1c1c"/><stop offset="1" stop-color="#050505"/></radialGradient>
   <linearGradient id="kring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a3a"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
 </defs></svg>
@@ -21,7 +22,7 @@
 
   <!-- HEADER -->
   <header class="top">
-    <h1 class="glitch" data-text="GXR MASTER">GXR MASTER</h1>
+    <div class="title-wrap"><canvas id="titleScope" class="title-scope"></canvas><h1 class="glitch" id="title" data-text="GXR MASTER">GXR MASTER</h1></div>
     <button class="icon-btn" id="loadBtn" aria-label="Load audio">
       <svg viewBox="0 0 24 24"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path d="M12 8v8M8 12h8"/></svg>
     </button>
