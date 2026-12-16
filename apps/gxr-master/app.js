@@ -765,7 +765,6 @@ function buildTransport() {
 let td = null, lvBuf = null, inSpec = null, peakHold = -90, holdT = 0;
 function loop() {
   requestAnimationFrame(loop);
-  drawTitle();
   drawWave();
   if (buffer) $('#time').textContent = fmtT(pos()) + ' / ' + fmtT(buffer.duration);
   if (!ctx) return;
@@ -794,58 +793,18 @@ function loop() {
 
 window.__gx = { S, buildChain, encodeWav, loadFiles }; // handy for debugging in Safari Web Inspector
 
-/* ---------- title: waveform scope + wavy displacement + cryptic scramble ---------- */
-const tsc = $('#titleScope'), tnoise = $('#wavyNoise'), tmap = $('#wavyMap'), tEl = $('#title');
-let tx, TW, TH, tPhase = 0, burst = 0, tBuf = null;
-function fitTitle() { // as big as fits beside the [+] box, max ~ the box height
+/* ---------- title: static, sized to sit beside the [+] box ---------- */
+const tEl = $('#title');
+function fitTitle() {
   tEl.style.fontSize = '46px';
   const avail = tEl.parentElement.clientWidth, w = tEl.scrollWidth;
   const room = avail * 0.9; if (w > room) tEl.style.fontSize = Math.floor(46 * room / w) + 'px';
 }
-function resizeTitle() { fitTitle(); [TW, TH] = sizeCanvas(tsc); tx = tsc.getContext('2d'); tx.setTransform(DPR, 0, 0, DPR, 0, 0); }
-function drawTitle(now) {
-  if (!tx) return;
-  tPhase += 0.03;
-  // waveform behind the title: live output when playing, a slow idle signal otherwise
-  let data = null;
-  if (playing && outTap) { if (!tBuf) tBuf = new Float32Array(outTap.fftSize); outTap.getFloatTimeDomainData(tBuf); data = tBuf; }
-  tx.clearRect(0, 0, TW, TH);
-  const mid = TH / 2, N = 160;
-  for (let pass = 0; pass < 2; pass++) {
-    tx.beginPath();
-    for (let i = 0; i <= N; i++) {
-      const x = i / N * TW;
-      let v = data ? data[Math.floor(i / N * (data.length - 1))] * 1.6
-        : 0.28 * Math.sin(i * 0.11 + tPhase * 2) * Math.sin(i * 0.023 - tPhase) + 0.08 * Math.sin(i * 0.9 + tPhase * 7);
-      if (pass) v *= -0.6;
-      const y = mid + clamp(v, -1, 1) * (mid - 2);
-      i ? tx.lineTo(x, y) : tx.moveTo(x, y);
-    }
-    tx.strokeStyle = pass ? 'rgba(77,255,143,.55)' : 'rgba(242,242,242,.6)'; tx.lineWidth = 1; tx.stroke();
-  }
-  // wavy displacement on the letters: gentle drift, bigger in bursts
-  burst *= 0.92;
-  const level = data ? Math.min(1, Math.abs(data[0]) * 3) : 0;
-  tmap.setAttribute('scale', (2.5 + burst * 18 + level * 6).toFixed(1));
-  tnoise.setAttribute('baseFrequency', `0.002 ${(0.06 + 0.03 * Math.sin(tPhase)).toFixed(3)}`);
-}
-const GLYPHS = '#/\\|_-=+<>01░▒▓▚▞';
-function scramble() {
-  const target = 'GXR MASTER'; let f = 0; burst = 1;
-  const id = setInterval(() => {
-    f++;
-    const s = [...target].map((ch, i) => ch === ' ' ? ' ' : (f > 3 + i * 1.2 ? ch : GLYPHS[Math.random() * GLYPHS.length | 0])).join('');
-    tEl.textContent = s; tEl.dataset.text = s;
-    if (f > 18) { clearInterval(id); tEl.textContent = target; tEl.dataset.text = target; }
-  }, 45);
-  setTimeout(scramble, 4000 + Math.random() * 5000);
-}
-setTimeout(scramble, 1800);
 
 /* ---------- boot ---------- */
 document.querySelectorAll('.pwr').forEach(b => b.insertAdjacentHTML('beforeend', '<i class="led"></i>'));
 buildChainUI(); buildEQ(); buildMB(); buildLim(); buildTransport();
-const onResize = () => { resizeTitle(); resizeGraph(); resizeWave(); limScope.resize(); mbScopes.forEach(s => s.resize()); };
+const onResize = () => { fitTitle(); resizeGraph(); resizeWave(); limScope.resize(); mbScopes.forEach(s => s.resize()); };
 addEventListener('resize', onResize);
 document.fonts && document.fonts.ready.then(onResize);
 onResize(); loop();
